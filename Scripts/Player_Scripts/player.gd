@@ -10,12 +10,20 @@ var rotation_y = deg_to_rad(45)
 var min = deg_to_rad(-90)
 var max = deg_to_rad(65)
 
+var cam_basis
+var forward
+var right
+
 var SPEED : float = 5.0
 var input_dir
 var direction
+var move_dir
 
 var Jump_Max = 2
 var Jump_count = 0
+
+var tap_max = 2
+var tap_count = 0
 
 @export var sens_horizontal = 0.5
 @export var sens_vertical = 0.5
@@ -31,19 +39,9 @@ func change_view():
 	if Input.is_action_just_pressed("ThirdPerson"):
 		$camera_mount/Camera3D.set_current(true)
 
-func _input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion:
-		rotate_y(deg_to_rad(-event.relative.x * sens_horizontal))
-		rotation_y -= deg_to_rad(event.relative.y * sens_vertical)
-		rotation_y = clamp(rotation_y, min, max)
-		camera_mount.rotation.x = rotation_y
-		#camera_mount.rotate_x(deg_to_rad(-event.relative.y * sens_vertical))
-		
-		
-
 
 func _physics_process(delta: float) -> void:
-	print(Jump_count)
+	#print(SPEED)
 	change_view()
 	# Add the gravity.
 	if not is_on_floor():
@@ -61,7 +59,15 @@ func _physics_process(delta: float) -> void:
 	# Get the input direction and handle the movement/deceleration.
 	# As good practice, you should replace UI actions with custom gameplay actions.
 	input_dir = Input.get_vector("Left", "Right", "Forward", "Back")
-	direction = (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
+	cam_basis = camera_mount.global_transform.basis
+	forward = -cam_basis.z
+	right = -cam_basis.x
+	forward.y = 0
+	right.y = 0
+	forward = forward.normalized()
+	right = right.normalized()
+	move_dir = (right * input_dir.x + forward * input_dir.y).normalized()
+	#direction = (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 	#if direction:
 		#velocity.x = direction.x * SPEED
 		#velocity.z = direction.z * SPEED

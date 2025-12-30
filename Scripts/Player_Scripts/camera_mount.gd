@@ -1,5 +1,5 @@
 extends Node3D
-
+@onready var thirdperson = $Camera3D
 
 
 # Called when the node enters the scene tree for the first time.

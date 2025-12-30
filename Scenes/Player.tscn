@@ -1,4 +1,4 @@
-[gd_scene load_steps=25 format=4 uid="uid://babnc1gewuvs"]
+[gd_scene load_steps=27 format=4 uid="uid://babnc1gewuvs"]
 
 [ext_resource type="Script" uid="uid://dy0rss6w728ei" path="res://Scripts/Player_Scripts/player.gd" id="1_kyqiw"]
 [ext_resource type="Script" uid="uid://cb36mvy5j3hsm" path="res://Scripts/Player_Scripts/camera_mount.gd" id="2_kyqiw"]
@@ -11,6 +11,8 @@
 [ext_resource type="Script" uid="uid://ck8t0s4yaok06" path="res://States/PlayerStates/jump.gd" id="8_megsn"]
 [ext_resource type="Script" uid="uid://cwtqww7sq2kxt" path="res://States/PlayerStates/fall.gd" id="9_yoq75"]
 [ext_resource type="Script" uid="uid://ds4n6p3iu61qi" path="res://States/PlayerStates/dodge.gd" id="10_ksbbd"]
+[ext_resource type="Script" uid="uid://dbrgtp7dias4k" path="res://Scripts/Player_Scripts/double_tap.gd" id="12_glx4g"]
+[ext_resource type="Script" uid="uid://qxu7ldoxbsrc" path="res://Scripts/Player_Scripts/controller.gd" id="13_miouo"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_qbkls"]
 radius = 0.3
@@ -3459,7 +3461,7 @@ script = ExtResource("1_kyqiw")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("CylinderShape3D_qbkls")
 
-[node name="Visuals" type="Node3D" parent="."]
+[node name="Visuals" type="Node3D" parent="." groups=["Vis"]]
 
 [node name="mixamo_base" type="Node3D" parent="Visuals"]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
@@ -3937,11 +3939,11 @@ libraries = {
 &"": SubResource("AnimationLibrary_3f4dt")
 }
 
-[node name="camera_mount" type="Node3D" parent="."]
+[node name="camera_mount" type="Node3D" parent="." groups=["mount"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4000001, 0)
 script = ExtResource("2_kyqiw")
 
-[node name="Camera3D" type="Camera3D" parent="camera_mount"]
+[node name="Camera3D" type="Camera3D" parent="camera_mount" groups=["3rd"]]
 transform = Transform3D(1, 0, 0, 0, 0.9659258, 0.25881904, 0, -0.25881904, 0.9659258, 0, 0.30000007, 2.1000001)
 
 [node name="FirstPerson" type="Camera3D" parent="camera_mount"]
@@ -3976,14 +3978,22 @@ one_shot = true
 [node name="Dodge" type="Node" parent="StateMachine"]
 script = ExtResource("10_ksbbd")
 
-[node name="Key_Timer" type="Timer" parent="StateMachine"]
-wait_time = 0.2
+[node name="Key_Timer" type="Timer" parent="StateMachine" groups=["timer2"]]
+wait_time = 0.5
 one_shot = true
 
-[node name="Dodge_Timer" type="Timer" parent="StateMachine"]
+[node name="Dodge_Timer" type="Timer" parent="StateMachine" groups=["timer_dodge"]]
+wait_time = 0.2
 one_shot = true
 
 [node name="Toggle" type="Node" parent="." groups=["toggle"]]
 script = ExtResource("7_52ee3")
 
+[node name="DoubleTap" type="Node" parent="." groups=["Double"]]
+script = ExtResource("12_glx4g")
+
+[node name="Controller" type="Node" parent="." groups=["controller"]]
+script = ExtResource("13_miouo")
+
 [connection signal="timeout" from="StateMachine/JumpTimer" to="StateMachine/Jump" method="_on_jump_timer_timeout"]
+[connection signal="timeout" from="StateMachine/Key_Timer" to="DoubleTap" method="_on_key_timer_timeout"]
